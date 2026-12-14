@@ -1,0 +1,82 @@
+:root {
+  --accent: #8b6cff;
+  --accent-ink: #c9bcff;
+  --panel: rgba(14, 13, 20, 0.84);
+  --panel-raised: rgba(28, 26, 38, 0.92);
+  --line: rgba(255, 255, 255, 0.1);
+  --text: #f2f0f7;
+  --text-dim: #a8a3b8;
+  --danger: #ff5a6a;
+  --warn: #ffb547;
+  --ok: #4fd18b;
+  --cut: 0.75rem;
+  --display: "Bahnschrift", "DIN Alternate", "Arial Narrow", sans-serif;
+  --body: "Segoe UI", system-ui, sans-serif;
+}
+
+html {
+  font-size: min(calc(100vw / 1920 * 16), calc(100vh / 1080 * 16));
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  color: var(--text);
+  font-family: var(--body);
+}
+
+/* Stand-in for the game frame; in a real resource the body stays transparent. */
+.scene {
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #2b3550 0%, #5a5f7a 38%, #8a7f86 52%, #3a3a40 53%, #26262b 100%);
+}
+.scene::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0; height: 47%;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 6rem, rgba(255, 255, 255, 0.04) 6rem 6.2rem),
+    linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.35));
+}
+
+.chamfer {
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+
+.display {
+  font-family: var(--display);
+  font-stretch: semi-condensed;
+  letter-spacing: 0.02em;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.sample-tag {
+  position: fixed;
+  top: 1.5rem;
+  left: 1.5rem;
+  padding: 0.35rem 0.7rem;
+  font: 600 0.75rem var(--body);
+  color: #1a1625;
+  background: var(--warn);
+}
+
+button {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+button:disabled { cursor: not-allowed; opacity: 0.45; }
+button:focus-visible, [tabindex]:focus-visible {
+  outline: 0.125rem solid var(--accent-ink);
+  outline-offset: 0.125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

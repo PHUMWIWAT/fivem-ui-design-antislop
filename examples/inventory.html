@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory reference</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .backdrop { position: fixed; inset: 0; background: rgba(8, 7, 12, 0.55); }
+
+  .inv {
+    --cut: 1.25rem;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    width: min(70rem, 92vw);
+    display: grid;
+    grid-template-columns: 6.5rem 1fr 18rem;
+    grid-template-rows: auto 1fr;
+    background: var(--panel);
+    border-top: 0.1875rem solid var(--accent);
+  }
+
+  header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  h1 { margin: 0; font-size: 1.75rem; font-weight: 700; text-transform: uppercase; }
+
+  .weight { margin-left: auto; width: 14rem; }
+  .weight-head { display: flex; justify-content: space-between; font-size: 0.8125rem; }
+  .weight-head span:first-child { color: var(--text-dim); }
+  .bar { height: 0.3125rem; margin-top: 0.35rem; background: rgba(255, 255, 255, 0.12); }
+  .bar > i { display: block; height: 100%; background: var(--text); }
+
+  .tabs { display: flex; gap: 0.25rem; }
+  .tabs button {
+    padding: 0.5rem 0.9rem;
+    background: none;
+    border: 0;
+    border-bottom: 0.125rem solid transparent;
+    font: 600 0.875rem var(--body);
+    color: var(--text-dim);
+  }
+  .tabs button:hover { color: var(--text); }
+  .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+
+  .hotbar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem 0 1.25rem 1.5rem;
+  }
+  .hotbar .label { font-size: 0.6875rem; color: var(--text-dim); letter-spacing: 0.08em; text-transform: uppercase; }
+
+  .grid-wrap { padding: 1.25rem 1.5rem; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+    gap: 0.5rem;
+  }
+
+  .slot {
+    --cut: 0.5rem;
+    position: relative;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: var(--panel-raised);
+    border: 1px solid var(--line);
+  }
+  .slot:hover { border-color: rgba(255, 255, 255, 0.28); }
+  .slot:active { translate: 0 1px; }
+  .slot[aria-pressed="true"] { border-color: var(--accent); background: rgba(139, 108, 255, 0.14); }
+  .slot.empty { background: rgba(255, 255, 255, 0.025); }
+  .slot .key { position: absolute; top: 0.35rem; left: 0.45rem; font: 700 0.75rem var(--display); color: var(--text-dim); }
+  .slot .qty { position: absolute; top: 0.35rem; right: 0.45rem; font-size: 0.75rem; }
+  .art {
+    width: 2.75rem; height: 2.75rem;
+    display: grid; place-items: center;
+    border: 1px dashed rgba(255, 255, 255, 0.25);
+    font: 700 0.75rem var(--display);
+    color: var(--text-dim);
+  }
+  .slot .name { position: absolute; bottom: 0.4rem; left: 0; right: 0; font-size: 0.75rem; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 0.4rem; }
+
+  .hotbar .slot { width: 5rem; }
+
+  .detail {
+    padding: 1.25rem 1.5rem;
+    border-left: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .detail h2 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+  .detail .art { width: 6rem; height: 6rem; font-size: 1rem; }
+  .detail p { margin: 0; font-size: 0.875rem; line-height: 1.5; color: var(--text-dim); }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1rem; font-size: 0.875rem; }
+  .facts dt { color: var(--text-dim); }
+  .facts dd { margin: 0; text-align: right; }
+
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: auto; }
+  .actions button {
+    --cut: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid var(--line);
+    background: var(--panel-raised);
+    font: 600 0.875rem var(--body);
+  }
+  .actions button:hover { border-color: rgba(255, 255, 255, 0.3); }
+  .actions .primary { grid-column: 1 / -1; background: var(--accent); border-color: var(--accent); color: #fff; }
+  .actions .primary:hover { background: #7a59ff; }
+
+  .hint { font-size: 0.75rem; color: var(--text-dim); }
+  kbd { padding: 0.1rem 0.35rem; border: 1px solid var(--line); font: 700 0.6875rem var(--display); color: var(--text); }
+
+  .empty-state { display: none; padding: 3rem 0; text-align: center; color: var(--text-dim); font-size: 0.875rem; }
+  .grid.is-empty + .empty-state { display: block; }
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true"></div>
+<div class="backdrop" aria-hidden="true"></div>
+<p class="sample-tag">Sample data</p>
+
+<main class="inv chamfer" role="dialog" aria-modal="true" aria-labelledby="inv-title">
+  <header>
+    <h1 id="inv-title" class="display">Inventory</h1>
+    <div class="tabs" role="tablist" aria-label="Category">
+      <button role="tab" aria-selected="true" data-cat="all">All</button>
+      <button role="tab" aria-selected="false" data-cat="food">Food</button>
+      <button role="tab" aria-selected="false" data-cat="tool">Tools</button>
+      <button role="tab" aria-selected="false" data-cat="weapon">Weapons</button>
+      <button role="tab" aria-selected="false" data-cat="key">Keys</button>
+    </div>
+    <div class="weight">
+      <div class="weight-head num"><span>Weight</span><span>18.4 / 40 kg</span></div>
+      <div class="bar"><i style="width:46%"></i></div>
+    </div>
+  </header>
+
+  <aside class="hotbar" aria-label="Hotbar">
+    <span class="label">Hotbar</span>
+  </aside>
+
+  <section class="grid-wrap" aria-label="Items">
+    <div class="grid" id="grid"></div>
+    <p class="empty-state">Nothing in this category yet.</p>
+  </section>
+
+  <section class="detail" aria-live="polite">
+    <div class="art" id="d-art">[IMG]</div>
+    <h2 id="d-name" class="display"></h2>
+    <p id="d-desc"></p>
+    <dl class="facts">
+      <dt>Amount</dt><dd id="d-qty" class="num"></dd>
+      <dt>Weight</dt><dd id="d-weight" class="num"></dd>
+    </dl>
+    <div class="actions">
+      <button class="primary chamfer" id="d-use">Use</button>
+      <button class="chamfer">Give</button>
+      <button class="chamfer">Drop</button>
+    </div>
+    <p class="hint"><kbd>ESC</kbd> close &nbsp; <kbd>1</kbd>-<kbd>5</kbd> hotbar</p>
+  </section>
+</main>
+
+<script>
+  const items = [
+    { id: "water", name: "Water bottle", cat: "food", qty: 4, kg: 0.5, use: "Drink", desc: "Restores thirst." },
+    { id: "sandwich", name: "Sandwich", cat: "food", qty: 2, kg: 0.3, use: "Eat", desc: "Restores hunger." },
+    { id: "repair", name: "Repair kit", cat: "tool", qty: 1, kg: 2.5, use: "Repair vehicle", desc: "Fixes engine damage on the nearest vehicle." },
+    { id: "phone", name: "Phone", cat: "tool", qty: 1, kg: 0.2, use: "Open phone", desc: "Calls, messages and banking." },
+    { id: "radio", name: "Radio", cat: "tool", qty: 1, kg: 0.4, use: "Open radio", desc: "Join a radio channel." },
+    { id: "pistol", name: "Pistol", cat: "weapon", qty: 1, kg: 1.2, use: "Equip", desc: "Requires a weapon license." },
+    { id: "ammo", name: "Pistol ammo", cat: "weapon", qty: 48, kg: 0.01, use: "Load", desc: "Fits the pistol." },
+    { id: "carkey", name: "Car key", cat: "key", qty: 1, kg: 0.05, use: "Lock or unlock", desc: "Opens your registered vehicle." }
+  ];
+  const hotbarIds = ["pistol", "water", "phone", null, null];
+  const abbr = (n) => n.replace(/ /g, "").slice(0, 3).toUpperCase();
+  let selected = "repair";
+
+  function slot(item, key) {
+    const b = document.createElement("button");
+    b.className = "slot chamfer" + (item ? "" : " empty");
+    b.setAttribute("aria-pressed", String(!!item && item.id === selected));
+    b.setAttribute("aria-label", item ? `${item.name}, ${item.qty}` : `Empty slot${key ? " " + key : ""}`);
+    if (!item) b.disabled = !key;
+    b.innerHTML = (key ? `<span class="key">${key}</span>` : "") +
+      (item ? `<span class="qty num">${item.qty}</span><span class="art" aria-hidden="true">${abbr(item.name)}</span><span class="name">${item.name}</span>` : "");
+    if (item) b.onclick = () => { selected = item.id; render(); };
+    return b;
+  }
+
+  function render() {
+    const cat = document.querySelector('[role="tab"][aria-selected="true"]').dataset.cat;
+    const grid = document.getElementById("grid");
+    const list = items.filter((i) => cat === "all" || i.cat === cat);
+    grid.replaceChildren(...list.map((i) => slot(i)), ...Array.from({ length: Math.max(0, 18 - list.length) }, () => slot(null)));
+    grid.classList.toggle("is-empty", list.length === 0);
+
+    const hotbar = document.querySelector(".hotbar");
+    hotbar.querySelectorAll(".slot").forEach((s) => s.remove());
+    hotbarIds.forEach((id, n) => hotbar.append(slot(items.find((i) => i.id === id), n + 1)));
+
+    const it = items.find((i) => i.id === selected);
+    document.getElementById("d-art").textContent = abbr(it.name);
+    document.getElementById("d-name").textContent = it.name;
+    document.getElementById("d-desc").textContent = it.desc;
+    document.getElementById("d-qty").textContent = it.qty;
+    document.getElementById("d-weight").textContent = (it.qty * it.kg).toFixed(1) + " kg";
+    document.getElementById("d-use").textContent = it.use;
+  }
+
+  document.querySelectorAll('[role="tab"]').forEach((t) => t.addEventListener("click", () => {
+    document.querySelectorAll('[role="tab"]').forEach((x) => x.setAttribute("aria-selected", String(x === t)));
+    render();
+  }));
+  render();
+</script>
+</body>
+</html>

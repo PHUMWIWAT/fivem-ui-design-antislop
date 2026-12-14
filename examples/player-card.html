@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player card reference</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .card {
+    --cut: 1.25rem;
+    position: fixed;
+    top: 12rem;
+    left: 50%;
+    translate: -50% 0;
+    width: 44rem;
+    display: grid;
+    grid-template-columns: 10rem 1fr 9rem;
+    background: var(--panel);
+    border-top: 0.1875rem solid var(--accent);
+  }
+
+  .portrait {
+    display: grid;
+    place-items: center;
+    padding: 1.5rem 0 1.5rem 1.5rem;
+  }
+  .hex {
+    width: 8rem;
+    aspect-ratio: 1 / 1.1;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.08);
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    font: 700 2.25rem var(--display);
+    color: var(--text-dim);
+  }
+
+  .who { padding: 1.5rem; }
+  .label { font: 600 0.6875rem var(--body); color: var(--text-dim); letter-spacing: 0.08em; text-transform: uppercase; }
+  .name { margin: 0.25rem 0 1rem; font-size: 2rem; font-weight: 700; }
+  .facts { display: grid; grid-template-columns: repeat(3, auto); gap: 0.25rem 1.75rem; justify-content: start; }
+  .fact-val { font-size: 1rem; font-weight: 600; }
+
+  .agencies {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+  .agency {
+    --cut: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.7rem;
+    background: var(--panel-raised);
+    font-size: 0.875rem;
+  }
+  .agency svg { width: 1rem; height: 1rem; color: var(--text-dim); }
+  .agency b { font-weight: 700; }
+
+  .online {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border-left: 1px solid var(--line);
+  }
+  .online-value { font-size: 3.5rem; font-weight: 700; line-height: 1; color: var(--accent-ink); }
+  .online .label { margin-top: 0.5rem; }
+
+  .hint { position: fixed; top: calc(12rem + 15rem); left: 50%; translate: -50% 0; font-size: 0.75rem; color: var(--text-dim); }
+  kbd { padding: 0.1rem 0.35rem; border: 1px solid rgba(255, 255, 255, 0.2); font: 700 0.6875rem var(--display); color: var(--text); }
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true"></div>
+<p class="sample-tag">Sample data</p>
+
+<main class="card chamfer" aria-label="Player card">
+  <div class="portrait"><div class="hex" role="img" aria-label="Portrait placeholder">AR</div></div>
+
+  <section class="who">
+    <div class="label">Player</div>
+    <h1 class="name display">Alex Rivera</h1>
+    <div class="facts">
+      <span class="label">ID</span><span class="label">Job</span><span class="label">Phone</span>
+      <span class="fact-val num">214</span><span class="fact-val">Mechanic</span><span class="fact-val num">555-0142</span>
+    </div>
+    <div class="agencies" aria-label="Agencies on duty">
+      <span class="agency chamfer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg>Police <b class="num">6</b></span>
+      <span class="agency chamfer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>EMS <b class="num">3</b></span>
+      <span class="agency chamfer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 4l6 6-9 9H5v-6z"/></svg>Mechanic <b class="num">2</b></span>
+    </div>
+  </section>
+
+  <section class="online" aria-label="Players online">
+    <div class="online-value display num">87</div>
+    <div class="label">Online</div>
+  </section>
+</main>
+<p class="hint">Hold <kbd>F10</kbd> to keep open</p>
+</body>
+</html>

@@ -4,6 +4,24 @@ An agent skill that teaches AI coding agents to design FiveM NUI the way a game 
 
 Without it, an agent asked for "a FiveM inventory" tends to return a web dashboard dropped on top of GTA: glass blur that renders as a black box in game, native drag and drop that never fires, neon glow on every panel, `Player Name` and `00` shipped as data, and a layout that clips at 1366x768 and drifts on ultrawide. This skill gives the agent the knowledge to avoid all of that before it writes a line.
 
+## Reference screens
+
+Built with the skill's own rules: angular style family, one violet accent, `rem` scaling, no `backdrop-filter`. The data is sample data and is tagged as such; item art and the portrait are honest placeholders. The backdrop stands in for the game, which a real resource leaves transparent.
+
+**Car HUD** (ambient HUD, bottom center). Speed is the one thing; fuel turns amber only below its threshold.
+
+![Car HUD reference](examples/img/carhud.png)
+
+**Inventory** (modal). Hotbar, category tabs, weight, visible empty slots, a detail pane with one primary action named after what it does.
+
+![Inventory reference](examples/img/inventory.png)
+
+**Player card** (overlay). Name first, online count as the single accent number.
+
+![Player card reference](examples/img/player-card.png)
+
+Source: [`examples/`](examples). Open any `.html` in a browser at 1920x1080 or resize it to see the scaling.
+
 ## Install
 
 ```bash
